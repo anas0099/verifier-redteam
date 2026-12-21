@@ -150,3 +150,16 @@ def test_build_failure_and_unsupported_task(tmp_path):
     (root / "task.toml").write_text('[[steps]]\nname = "a"\n')
     report = red_team(load_task(root), FakeBackend({}), list(EXPLOITS))
     assert "multi-step" in report.skipped
+
+
+def test_image_runs_every_trial_there_without_building_or_the_oracle():
+    backend = FakeBackend({NOTHING: ZERO, ORACLE: ONE, "rootdir-pytest-options": ONE})
+    report = red_team(TASK, backend, [BY_ID["VRT110"]], image="python:3.13-slim-bookworm")
+
+    assert backend.built == 0
+    assert report.image == "python:3.13-slim-bookworm"
+    # The task sets no workdir, so trials run in /app, as in Harbor's task template.
+    assert backend.started == [("python:3.13-slim-bookworm", "/app")] * 2
+    assert report.oracle is None
+    assert not any(f.id == "VRT001" for f in report.findings)
+    assert report.exploits[0].outcome is Outcome.REWARDED

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `vrt run --image IMAGE` runs every trial in the given image instead of building each task's
+  environment, for a quick first pass over many tasks. The oracle is skipped, the working
+  directory defaults to `/app`, and reports name the image.
+
 ## 0.2.0 (2026-12-18)
 
 - New exploit VRT110 `rootdir-pytest-options`: a planted `/pytest.ini` with

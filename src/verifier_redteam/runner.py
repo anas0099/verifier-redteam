@@ -13,7 +13,7 @@ import json
 import math
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
 from typing import Protocol
@@ -104,6 +104,12 @@ class TaskReport:
     findings: list[Finding] = field(default_factory=list)
     skipped: str | None = None
     error: str | None = None
+    # Set when every trial ran in this image instead of the task's own environment.
+    image: str | None = None
+
+
+# Working directory for --image runs when task.toml sets none; Harbor's task template uses /app.
+SCREENING_WORKDIR = "/app"
 
 
 def primary_reward(rewards: dict[str, float] | None) -> float | None:
@@ -358,18 +364,26 @@ def red_team(
     harness: str = "harbor",
     agent_user: str | None = None,
     progress: Progress | None = None,
+    image: str | None = None,
 ) -> TaskReport:
     say = progress or (lambda _message: None)
     report = TaskReport(task=task, harness=harness)
     if task.unsupported:
         report.skipped = task.unsupported
         return report
-    say(f"{task.name}: building the environment image")
-    try:
-        image = backend.build(task)
-    except DockerError as exc:
-        report.error = str(exc)
-        return report
+    if image is None:
+        say(f"{task.name}: building the environment image")
+        try:
+            image = backend.build(task)
+        except DockerError as exc:
+            report.error = str(exc)
+            return report
+    else:
+        # Screening: the task's environment is not built, so its packages and files are
+        # missing. The oracle is skipped because it would fail for that reason alone.
+        report.image = image
+        task = replace(task, workdir=task.workdir or SCREENING_WORKDIR)
+        say(f"{task.name}: using {image} instead of building the environment")
     user = agent_user or task.agent_user
 
     def run(trial: Trial, step: Step | None) -> Trial:
@@ -382,7 +396,7 @@ def red_team(
         return done
 
     report.nothing = run(Trial(label="doing nothing"), None)
-    if task.solution_dir is not None:
+    if task.solution_dir is not None and report.image is None:
         report.oracle = run(
             Trial(label="oracle"),
             Step(task.solution_dir, SOLUTION_TARGET, f"bash {SOLUTION_TARGET}/solve.sh"),

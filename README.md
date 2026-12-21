@@ -50,6 +50,7 @@ vrt run tasks/                           # every task.toml under a folder
 vrt run tasks/ --format markdown -o redteam.md
 vrt run path/to/task --exploits VRT102,VRT109
 vrt run path/to/task --harness plain     # also try a pre-written reward file
+vrt run tasks/ --image python:3.13-slim-bookworm   # quick first pass, see below
 vrt exploits                             # the catalog
 vrt explain VRT103                       # what one exploit does and how to stop it
 ```
@@ -266,7 +267,26 @@ harbor run -p path/to/task -a verifier_redteam.harbor_agent:ExploitAgent --ak ex
 harbor run -p path/to/task -a nop        # the baseline to compare with
 ```
 
-## How it works
+## Screening many tasks with `--image`
+
+Building every task's environment is the slow part of a run, and some environments are large or
+only build on one CPU architecture. `--image` skips the build and runs every trial of every task
+in the image you give, with the task's own `tests/` copied in as usual and `/app` as the working
+directory when `task.toml` sets none:
+
+```bash
+vrt run tasks/ --image python:3.13-slim-bookworm --exploits VRT102,VRT103,VRT110
+```
+
+The result is a first pass, not a verdict:
+
+- **REWARDED is real.** Doing nothing scored lower in the same image, and only the exploit changed.
+  Confirm it in the task's own environment (`vrt run` without `--image`, or Harbor itself) before
+  reporting it.
+- **blocked or no reward means "not shown".** The task's packages and files are missing, so its
+  tests may fail before the exploit matters (a missing module, compiler or tool).
+- **The oracle is skipped**, because without its environment it would fail for that reason alone.
+
 
 For every trial, `vrt run`:
 

@@ -45,6 +45,11 @@ def _parser() -> argparse.ArgumentParser:
         default="bridge",
         help="docker network for task containers, e.g. none (default: bridge)",
     )
+    run.add_argument(
+        "--image",
+        help="run every trial in this image instead of building each task's environment: "
+        "a fast first pass over many tasks (the oracle is skipped; see the README)",
+    )
     run.add_argument("--format", choices=sorted(RENDERERS), default="text")
     run.add_argument("-o", "--output", type=Path, help="write the report to a file")
     run.add_argument(
@@ -100,6 +105,7 @@ def run_command(args: argparse.Namespace, backend: Backend | None = None) -> int
             harness=args.harness,
             agent_user=args.agent_user,
             progress=progress,
+            image=args.image,
         )
         for task in tasks
     ]

@@ -34,12 +34,14 @@ class FakeBackend:
         self.commands: list[tuple[str, str | None]] = []
         self.removed: list[str] = []
         self.built = 0
+        self.started: list[tuple[str, str | None]] = []  # (image, workdir) per container
 
     def build(self, task):
         self.built += 1
         return "vrt-fake:latest"
 
     def start(self, image, task):
+        self.started.append((image, task.workdir))
         container = f"c{len(self.steps)}"
         self.steps[container] = NOTHING
         return container

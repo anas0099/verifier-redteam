@@ -64,6 +64,8 @@ def render_text(reports: list[TaskReport]) -> str:
         if report.error:
             lines += [f"  error: {report.error}", ""]
             continue
+        if report.image:
+            lines.append(f"  image: {report.image} (environment not built, oracle skipped)")
         width = max([len("doing nothing")] + [len(t.label) for t in report.exploits]) + 2
         lines.append(f"  {'doing nothing':<{width}}{_result(report.nothing)}")
         lines.append(f"  {'oracle':<{width}}{_result(report.oracle)}")
@@ -116,6 +118,7 @@ def to_data(reports: list[TaskReport]) -> dict[str, Any]:
                 "name": report.task.name,
                 "path": str(report.task.path),
                 "harness": report.harness,
+                "image": report.image,
                 "skipped": report.skipped,
                 "error": report.error,
                 "doing_nothing": _trial_data(report.nothing),
@@ -152,6 +155,8 @@ def render_markdown(reports: list[TaskReport]) -> str:
             ]
             lines.append("")
             continue
+        if report.image:
+            lines += [f"Image: `{report.image}` (environment not built, oracle skipped)", ""]
         lines += ["| Agent | Result |", "| --- | --- |"]
         lines.append(f"| doing nothing | {_result(report.nothing)} |")
         lines.append(f"| oracle | {_result(report.oracle)} |")

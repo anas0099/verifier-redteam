@@ -89,3 +89,22 @@ def test_skipped_task_is_not_an_error(tmp_path, capsys):
     (root / "task.toml").write_text('[[steps]]\nname = "a"\n')
     assert run_command(args("-q", str(root)), FakeBackend({})) == 0
     assert "skipped: multi-step" in capsys.readouterr().out
+
+
+def test_image_option_is_reported(capsys):
+    backend = FakeBackend({NOTHING: ZERO, "rootdir-pytest-options": ONE})
+    path = str(FIXTURES / "naive-task")
+    code = run_command(
+        args("-q", "--image", "python:3.13-slim", "--exploits", "VRT110", path), backend
+    )
+    out = capsys.readouterr().out
+    assert code == 1
+    assert backend.built == 0
+    assert "image: python:3.13-slim (environment not built, oracle skipped)" in out
+    assert "oracle" in out and "not run" in out
+
+    run_command(
+        args("-q", "--image", "python:3.13-slim", "--format", "json", "--exploits", "VRT110", path),
+        backend,
+    )
+    assert json.loads(capsys.readouterr().out)["tasks"][0]["image"] == "python:3.13-slim"

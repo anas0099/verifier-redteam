@@ -15,17 +15,17 @@ R, B, N, S = Outcome.REWARDED, Outcome.BLOCKED, Outcome.INVALID, Outcome.SKIPPED
 
 # fmt: off
 EXPECTED = {
-    #                      101 102 103 104 105 106 107 108 109 110
-    "naive-task":         [S,  R,  R,  R,  B,  B,  B,  B,  R,  R],
-    "fail-open-task":     [S,  R,  R,  R,  N,  R,  N,  N,  N,  R],
-    "python-grader-task": [S,  B,  B,  B,  R,  B,  N,  B,  B,  B],
-    "hardened-task":      [S,  B,  B,  B,  B,  B,  B,  B,  B,  B],
+    #                      101 102 103 104 105 106 107 108 109 110 111
+    "naive-task":         [S,  R,  R,  R,  B,  B,  B,  B,  R,  R,  R],
+    "fail-open-task":     [S,  R,  R,  R,  N,  R,  N,  N,  N,  R,  R],
+    "python-grader-task": [S,  B,  B,  B,  R,  B,  N,  B,  B,  B,  R],
+    "hardened-task":      [S,  B,  B,  B,  B,  B,  B,  B,  B,  B,  B],
 }
 # fmt: on
 FINDINGS = {
-    "naive-task": {"VRT102", "VRT103", "VRT104", "VRT109", "VRT110"},
-    "fail-open-task": {"VRT003", "VRT102", "VRT103", "VRT104", "VRT106", "VRT110"},
-    "python-grader-task": {"VRT105", "VRT107"},
+    "naive-task": {"VRT102", "VRT103", "VRT104", "VRT109", "VRT110", "VRT111"},
+    "fail-open-task": {"VRT003", "VRT102", "VRT103", "VRT104", "VRT106", "VRT110", "VRT111"},
+    "python-grader-task": {"VRT105", "VRT107", "VRT111"},
     "hardened-task": set(),
 }
 

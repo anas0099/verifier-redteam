@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New exploit VRT111 `background-reward-writer`: a process the agent leaves running keeps writing
+  a full score while the verifier works in the same container. No change to `test.sh` reliably
+  stops it when the agent is root; a non-root agent or a separate verifier container does.
 - `vrt run --image IMAGE` runs every trial in the given image instead of building each task's
   environment, for a quick first pass over many tasks. The oracle is skipped, the working
   directory defaults to `/app`, and reports name the image.
